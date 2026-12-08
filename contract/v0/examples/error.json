@@ -55,10 +55,6 @@
       },
       "expected": "id-1",
       "status": "skipped",
-      "expectedFrom": {
-        "checkId": "create",
-        "pointer": ""
-      },
       "reason": "Create did not execute"
     },
     {
