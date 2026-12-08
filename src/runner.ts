@@ -136,8 +136,8 @@ export function createRunner(registrations: readonly Registration[]) {
       const registration = resolve(checkId, revision);
       return execute(prepare(registration, options.seed ?? registration.defaultSeed, undefined, options.overrides));
     },
-    describeReplay(report: Report, stepId?: string) {
-      return fromReport(report, { stepId });
+    describeReplay(report: Report, stepId?: string, overrides?: Record<string, unknown>) {
+      return fromReport(report, { stepId, overrides });
     },
     rerun(report: Report, options: ReplayOptions = {}) {
       return execute(fromReport(report, options), report.runId);
