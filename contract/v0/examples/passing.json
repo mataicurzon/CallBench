@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "0",
+  "runId": "run-pass",
+  "producer": "fixture",
+  "origin": "runner",
+  "scenario": {
+    "checkId": "check-create",
+    "revision": "v1",
+    "seed": "empty",
+    "effectiveArgs": {
+      "name": "sample"
+    }
+  },
+  "claims": [
+    {
+      "id": "once",
+      "statement": "Retrying creates exactly one record",
+      "checkIds": [
+        "create",
+        "retry",
+        "count"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "create",
+      "operation": {
+        "kind": "command",
+        "command": {
+          "executable": "fixture",
+          "args": [
+            "create",
+            "sample",
+            "key1"
+          ]
+        }
+      },
+      "expected": "id-1",
+      "observed": "id-1",
+      "status": "passed"
+    },
+    {
+      "id": "retry",
+      "operation": {
+        "kind": "command",
+        "command": {
+          "executable": "fixture",
+          "args": [
+            "create",
+            "sample",
+            "key1"
+          ]
+        }
+      },
+      "expected": "id-1",
+      "observed": "id-1",
+      "status": "passed",
+      "expectedFrom": {
+        "checkId": "create",
+        "pointer": ""
+      }
+    },
+    {
+      "id": "count",
+      "operation": {
+        "kind": "command",
+        "command": {
+          "executable": "fixture",
+          "args": [
+            "count",
+            "key1"
+          ]
+        }
+      },
+      "expected": 1,
+      "observed": 1,
+      "status": "passed",
+      "replay": {
+        "checkId": "count-records",
+        "revision": "v1",
+        "target": "local-fixture",
+        "inputs": {
+          "key": "key1"
+        },
+        "editableInputs": [
+          "key"
+        ],
+        "prerequisites": [
+          "Original fixture seed and store are available"
+        ]
+      }
+    }
+  ],
+  "artifacts": []
+}

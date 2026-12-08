@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "0",
+  "runId": "run-ui",
+  "producer": "agent-shell",
+  "origin": "agent",
+  "environment": "local",
+  "claims": [
+    {
+      "id": "save",
+      "statement": "The address survives reload",
+      "checkIds": [
+        "display"
+      ],
+      "gap": "Reload was not exercised"
+    }
+  ],
+  "checks": [
+    {
+      "id": "display",
+      "operation": {
+        "kind": "manual",
+        "description": "Inspect confirmation after Save"
+      },
+      "expected": "Saved",
+      "observed": "Saved",
+      "status": "passed",
+      "evidence": [
+        {
+          "artifactId": "screen"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "screen",
+      "mediaType": "image/png",
+      "uri": "https://example.invalid/artifacts/save.png",
+      "origin": "agent"
+    }
+  ]
+}

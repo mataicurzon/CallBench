@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "0",
+  "runId": "run-error",
+  "producer": "fixture",
+  "origin": "runner",
+  "scenario": {
+    "checkId": "check-create",
+    "revision": "v1",
+    "seed": "empty",
+    "effectiveArgs": {
+      "name": "sample"
+    }
+  },
+  "claims": [
+    {
+      "id": "once",
+      "statement": "Retrying creates exactly one record",
+      "checkIds": [
+        "create",
+        "retry",
+        "count"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "create",
+      "operation": {
+        "kind": "command",
+        "command": {
+          "executable": "fixture",
+          "args": [
+            "create",
+            "sample",
+            "key1"
+          ]
+        }
+      },
+      "expected": "id-1",
+      "status": "error",
+      "reason": "Fixture executable unavailable"
+    },
+    {
+      "id": "retry",
+      "operation": {
+        "kind": "command",
+        "command": {
+          "executable": "fixture",
+          "args": [
+            "create",
+            "sample",
+            "key1"
+          ]
+        }
+      },
+      "expected": "id-1",
+      "status": "skipped",
+      "expectedFrom": {
+        "checkId": "create",
+        "pointer": ""
+      },
+      "reason": "Create did not execute"
+    },
+    {
+      "id": "count",
+      "operation": {
+        "kind": "command",
+        "command": {
+          "executable": "fixture",
+          "args": [
+            "count",
+            "key1"
+          ]
+        }
+      },
+      "expected": 1,
+      "status": "skipped",
+      "reason": "Create did not execute"
+    }
+  ],
+  "artifacts": []
+}
