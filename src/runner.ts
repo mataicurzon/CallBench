@@ -68,8 +68,9 @@ export function createRunner(registrations: readonly Registration[]) {
       if (inputs && !Object.hasOwn(inputs, field)) throw new Error('Missing recorded argument: ' + field);
       const value = Object.hasOwn(overrides, field) ? overrides[field] : inputs ? inputs[field] : spec.default;
       if (typeof value !== spec.type || (typeof value === 'number' && !Number.isFinite(value))) {
-        throw new Error('Argument ' + field + ' must be a finite ' + spec.type);
+        throw new Error('Argument ' + field + ' must be ' + (spec.type === 'number' ? 'a finite number' : 'a ' + spec.type));
       }
+      if (!spec.editable && value !== spec.default) throw new Error('Recorded argument differs from the fixed local value: ' + field);
       const error = spec.validate?.(value as ArgumentValue);
       if (error) throw new Error('Argument ' + field + ': ' + error);
       return [field, value as ArgumentValue];
