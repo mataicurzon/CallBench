@@ -26,9 +26,14 @@ Example: callbench report manifest.json --out run.cbundle
 
 async function explain() {
   const guide = await readFile(new URL("../docs/reporting-evidence.md", import.meta.url), "utf8");
-  const example = await readFile(new URL("../contract/v0/examples/external.json", import.meta.url), "utf8");
-  validateReport(JSON.parse(example));
-  process.stdout.write(guide.trimEnd() + "\n\n## Example v0 manifest\n\n```json\n" + example.trimEnd() + "\n```\n");
+  const example = JSON.parse(await readFile(new URL("../contract/v0/examples/external.json", import.meta.url), "utf8"));
+  validateReport(example);
+  const screenshot = example.artifacts.find(item => item.id === "screen");
+  if (!screenshot) throw new Error("Installed example is missing the screenshot artifact");
+  delete screenshot.uri;
+  screenshot.path = "evidence/save.png";
+  validateReport(example);
+  process.stdout.write(guide.trimEnd() + "\n\n## Example v0 manifest\n\nPlace your screenshot at evidence/save.png beside the manifest, inside the evidence directory. Use path for local attachments. Use uri for external references that stay outside the bundle.\n\n```json\n" + JSON.stringify(example, null, 2) + "\n```\n");
 }
 
 async function main([command, ...args]: string[]) {

@@ -14,5 +14,7 @@ test("agent discovers a version-matched working example offline from any directo
   assert.match(output, /First Save attempt/);
   const match = output.match(/\x60{3}json\n(.*?)\n\x60{3}/s);
   assert.ok(match);
-  validateReport(JSON.parse(match[1]));
+  const manifest = JSON.parse(match[1]);
+  validateReport(manifest);
+  assert.equal(manifest.artifacts[0].path, "evidence/save.png");
 });
