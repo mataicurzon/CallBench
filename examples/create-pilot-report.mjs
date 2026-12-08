@@ -10,12 +10,14 @@ import { readFixture, startFixture } from "../dist/fixture.js";
 const exec = promisify(execFile);
 const options = process.argv.slice(2);
 const mismatch = options.includes("--mismatch");
-const [reportPath = "pilot-report.json", name = "orchard"] = options.filter((item) => item !== "--mismatch");
+const keepFixture = options.includes("--keep-fixture");
+const [reportPath = "pilot-report.json", name = "orchard"] = options.filter((item) => !item.startsWith("--"));
 const output = resolve(reportPath);
 const seed = await mkdtemp(join(tmpdir(), "callbench-pilot-"));
 const databasePath = join(seed, "fixture.sqlite");
 const key = randomUUID();
 let fixture;
+let retained = false;
 
 function check(id, operation, expected, observed, passed) {
   return { id, operation, expected, observed, status: passed ? "passed" : "failed" };
@@ -61,6 +63,12 @@ try {
   const rows = await readFixture(databasePath, key);
   const persisted = check("persisted", readStep, { count: 1, id: createId, name },
     { count: rows.length, rows }, rows.length === 1 && rows[0].id === createId && rows[0].name === name);
+  if (keepFixture && Number.isInteger(createId)) {
+    persisted.replay = {
+      checkId: "read-record", revision: "v1", target: "local-fixture",
+      inputs: {}, editableInputs: [], prerequisites: ["Original fixture database is available locally"],
+    };
+  }
   const report = {
     schemaVersion: "0", runId: randomUUID(), producer: "curl and independent SQLite read",
     origin: "agent", environment: "disposable local fixture",
@@ -72,11 +80,19 @@ try {
   };
   await writeFile(output, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
   console.log(output);
+  if (persisted.replay) {
+    const localConfig = join(seed, "reviewer.json");
+    await writeFile(localConfig, JSON.stringify({
+      runId: report.runId, databasePath, key, expectedId: createId, expectedName: name,
+    }, null, 2), { flag: "wx", mode: 0o600 });
+    retained = true;
+    console.log("Local reviewer configuration:", localConfig);
+  }
   if (report.checks.some((result) => result.status !== "passed")) process.exitCode = 1;
 } finally {
   try {
     await fixture?.close();
   } finally {
-    await rm(seed, { recursive: true, force: true });
+    if (!retained) await rm(seed, { recursive: true, force: true });
   }
 }
