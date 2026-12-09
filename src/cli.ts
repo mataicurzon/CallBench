@@ -4,17 +4,46 @@ import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { readBundle, writeBundle } from "./bundle.js";
 
+import { validateReport } from "./report.js";
+
 const help = `Usage:
   callbench report <manifest.json> --out <report.cbundle> [--redact-file <secrets.json>]
   callbench open <report.cbundle> [--no-browser]
+  callbench explain
 
-Package existing evidence for review, or open a portable report in a local browser.
+Package evidence you already collected for human review. Open the bundle in a local browser.
+Run callbench explain before verification to choose observations to retain.
+Example: callbench report manifest.json --out run.cbundle
 The redaction file is a JSON array of literal sensitive strings.
 `;
 
+const reportHelp = `Usage: callbench report <manifest.json> --out <report.cbundle> [--redact-file <secrets.json>]
+Package a v0 manifest and its local evidence into a new offline bundle for human review.
+Start with the requested acceptance criteria. Link each observation to a check, preserve
+failures and retries, and name any unchecked behavior. Run callbench explain for examples.
+Example: callbench report manifest.json --out run.cbundle
+`;
+
+async function explain() {
+  const guide = await readFile(new URL("../docs/reporting-evidence.md", import.meta.url), "utf8");
+  const example = JSON.parse(await readFile(new URL("../contract/v0/examples/external.json", import.meta.url), "utf8"));
+  validateReport(example);
+  const screenshot = example.artifacts.find(item => item.id === "screen");
+  if (!screenshot) throw new Error("Installed example is missing the screenshot artifact");
+  delete screenshot.uri;
+  screenshot.path = "evidence/save.png";
+  validateReport(example);
+  process.stdout.write(guide.trimEnd() + "\n\n## Example v0 manifest\n\nPlace your screenshot at evidence/save.png beside the manifest, inside the evidence directory. Use path for local attachments. Use uri for external references that stay outside the bundle.\n\n```json\n" + JSON.stringify(example, null, 2) + "\n```\n");
+}
+
 async function main([command, ...args]: string[]) {
   if ((!command || ["-h", "--help", "help"].includes(command)) || args.includes("--help")) {
-    process.stdout.write(help);
+    process.stdout.write(command === "report" ? reportHelp : help);
+    return;
+  }
+  if (command === "explain") {
+    if (args.length) throw new Error("Usage: callbench explain");
+    await explain();
     return;
   }
   if (command === "report") {
